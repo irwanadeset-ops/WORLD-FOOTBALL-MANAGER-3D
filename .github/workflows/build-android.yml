@@ -1,0 +1,68 @@
+name: Build WORLD FOOTBALL MANAGER 3D APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Extract game project
+        run: |
+          mkdir project
+          unzip -q WORLD_FOOTBALL_MANAGER_3D_Android_Build_Package.zip -d project
+          test -f project/project.godot
+          test -f project/export_presets.cfg
+
+      - name: Install Godot
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3.3-stable/Godot_v4.3.3-stable_linux.x86_64.zip -O godot.zip
+          unzip -q godot.zip -d godot-bin
+          chmod +x godot-bin/Godot_v4.3.3-stable_linux.x86_64
+          echo "$GITHUB_WORKSPACE/godot-bin" >> "$GITHUB_PATH"
+
+      - name: Install export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.3.stable"
+          wget -q https://github.com/godotengine/godot/releases/download/4.3.3-stable/Godot_v4.3.3-stable_export_templates.tpz -O templates.tpz
+          unzip -q templates.tpz -d templates
+          cp templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.3.stable/"
+
+      - name: Prepare signing key
+        working-directory: project
+        run: |
+          mkdir -p build
+          keytool -genkeypair -v -keystore build/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Import Godot project
+        working-directory: project
+        run: godot --headless --editor --path . --import
+
+      - name: Export APK
+        working-directory: project
+        run: godot --headless --path . --export-debug Android build/WORLD_FOOTBALL_MANAGER_3D.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WORLD-FOOTBALL-MANAGER-3D-APK
+          path: project/build/WORLD_FOOTBALL_MANAGER_3D.apk
+          if-no-files-found: error

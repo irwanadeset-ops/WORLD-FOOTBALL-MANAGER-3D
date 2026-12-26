@@ -36,17 +36,17 @@ jobs:
 
       - name: Install Godot
         run: |
-          wget -q https://github.com/godotengine/godot/releases/download/4.3.3-stable/Godot_v4.3.3-stable_linux.x86_64.zip -O godot.zip
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O godot.zip
           unzip -q godot.zip -d godot-bin
-          chmod +x godot-bin/Godot_v4.3.3-stable_linux.x86_64
+          chmod +x godot-bin/Godot_v4.3-stable_linux.x86_64
           echo "$GITHUB_WORKSPACE/godot-bin" >> "$GITHUB_PATH"
 
       - name: Install export templates
         run: |
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.3.stable"
-          wget -q https://github.com/godotengine/godot/releases/download/4.3.3-stable/Godot_v4.3.3-stable_export_templates.tpz -O templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O templates.tpz
           unzip -q templates.tpz -d templates
-          cp templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.3.stable/"
+          cp templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
 
       - name: Prepare signing key
         working-directory: project
